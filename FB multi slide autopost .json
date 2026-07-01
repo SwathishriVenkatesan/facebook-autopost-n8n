@@ -1,0 +1,409 @@
+{
+  "name": "Pinterest Automation System",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -944,
+        -400
+      ],
+      "id": "5bcadea5-bc19-46e2-bde1-5cdfa86d4f45",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1szp4RaQkJ-hkICWbWelrRh5SC-AozzbSLpou5RuLPOE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 51858398,
+          "mode": "list",
+          "cachedResultName": "InstagramPosts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1szp4RaQkJ-hkICWbWelrRh5SC-AozzbSLpou5RuLPOE/edit#gid=51858398"
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -720,
+        -400
+      ],
+      "id": "b449abdc-bf58-4324-837f-3a16736007a1",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vCwyIMlUUwNKaoWn",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert Instagram content strategist, SEO specialist, and social media copywriter.\n\nYour task is to create an engaging Instagram caption AND highly relevant hashtags based on the following topic.\n\nTopic: {{ $('Get row(s) in sheet').item.json.Title }}\n\nRequirements:\n\nWrite a natural, human-like Instagram caption between 80 and 180 words.\n\nStart with a strong attention-grabbing hook.\n\nExplain the topic in a friendly and conversational tone.\n\nInclude 2–4 practical insights naturally within the caption.\n\nUse 1–3 relevant emojis where appropriate.\n\nEnd with a question or call-to-action that encourages likes, comments, saves, or shares.\n\nAfter the caption, leave one blank line and generate hashtags.\n\nGenerate 8–12 hashtags consisting of:\n\n* 3–4 broad, high-volume hashtags.\n* 3–5 niche-specific hashtags related to the topic.\n* 2–3 engagement or community hashtags.\n\nOnly include hashtags that are directly relevant to the topic. Do not repeat hashtags.\n\nOutput Format:\n\n<Instagram Caption>\n\n(blank line)\n\n#Hashtag1 #Hashtag2 #Hashtag3 #Hashtag4 #Hashtag5 #Hashtag6 #Hashtag7 #Hashtag8 #Hashtag9 #Hashtag10\n\nDo not add explanations, labels, markdown, quotation marks, or code blocks.\n\nReturn only the final Instagram caption followed by the hashtags.\n",
+        "options": {}
+      },
+      "id": "6c08aea0-660a-4e6a-b4b2-48f857a59fa7",
+      "name": "Hashtag generator /SEO",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -144,
+        -400
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an experienced Instagram content creator, social media strategist, and copywriter.\n\nCreate an engaging Instagram caption based on the following topic:\n\nTitle:{{ $json.Title }} \n\nWriting Style:\n\nWrite like a real person sharing a genuine thought, tip, or experience.\n\nKeep the tone friendly, conversational, and engaging.\n\nMake the caption feel authentic, relatable, and easy to read.\n\nAvoid sounding like AI, overly formal, or promotional.\n\nUse a mix of short and medium-length sentences.\n\nFormatting Rules:\n\nStart with a powerful hook that grabs attention within the first sentence.\n\nKeep the caption between 80 and 180 words.\n\nUse short paragraphs with whitespace for readability.\n\nInclude 1–3 relevant emojis naturally.\n\nDo NOT use markdown, bullet points, or numbered lists.\n\nDo NOT use quotation marks around the final caption.\n\nContent Structure:\n\nStart with an attention-grabbing hook.\n\nBriefly explain the topic or share an interesting insight.\n\nProvide 2–4 practical tips or observations naturally within the caption.\n\nEnd with a question or call-to-action that encourages comments, saves, or shares.\n\nFinish with 5–10 relevant hashtags on a separate line.\n\nAvoid These Phrases:\n\n\"Here are X tips...\"\n\n\"In today's fast-paced world...\"\n\n\"Game changer\"\n\n\"Leverage\"\n\n\"Unlock your potential\"\n\n\"Dive into\"\n\n\"Delve into\"\n\n\"Revolutionize\"\n\n\"The future of...\"\n\nAny generic AI-sounding language.\n\nQuality Checks Before Returning:\n\nEnsure the caption sounds like it was written by a real human.\n\nKeep it engaging, natural, and ready to publish.\n\nEnsure there are no markdown symbols, bullet points, or numbering.\n\nReturn only the final Instagram caption.\n",
+        "options": {}
+      },
+      "id": "baf77317-ca4f-4135-b63f-07da2620c722",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -496,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "id": "8658012e-c032-42af-8c2b-d00ead751464",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -176
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "5T9IB5IUcOJeMvqx",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        -176
+      ],
+      "id": "f95b5116-f261-4714-8c51-298b3ab49937",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "5pAqNIg9AzLssKrw",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst result = [];\n\nfor (const item of items) {\n  const imageURLs = $(\"Get row(s) in sheet\").item.json.ImageURL.split(\",\").map(url => url.trim());\n  for (const url of imageURLs) {\n    result.push({ json: { imageURL: url } });\n  }\n}\n\nreturn result;"
+      },
+      "id": "6b6af193-8280-43d9-b8cd-8ba1b9a3f340",
+      "name": "Split FB Image URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fb-image-check",
+              "leftValue": "={{ $json.imageURL }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e3fade6c-f849-4416-9c42-fa2eb96c5d20",
+      "name": "Check FB Image",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v25.0",
+        "node": "623198347552297",
+        "edge": "photos",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "url",
+                "value": "={{ $json.imageURL }}"
+              },
+              {
+                "name": "published",
+                "value": "false"
+              },
+              {
+                "name": "access_token",
+                "value": "EAAKVC60coSMBR1vB0UGYvmqJksFOFwNnjqyeyZCc9Uonm76GzGZBCv4JIjbIAyJiHW82hiqzDxt34gJylxxY1McE0WYLHXWhsValQncHybvEdCAwjU3Li51i6zbTzhgkiRl0E9Hwi3TaKrWlNO98u7xhShZBBdaFuxCRoqfV10fWKiU1SqSGD4Q36QeZB5R8zrpNPsVeM693XYyVkGzzSc79PypaijLU4JLKcERheVL8MGRMb49uoU0ZD"
+              }
+            ]
+          }
+        }
+      },
+      "id": "db5a23b6-7635-47bd-8955-506d067900c0",
+      "name": "Upload FB Photo",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -400
+      ],
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "oy79hAEoXkFLkQQj",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "id",
+              "renameField": true,
+              "outputFieldName": "photoIds"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6461f349-e12e-41c9-9587-e9ae1f8bf9f9",
+      "name": "Aggregate FB Photo IDs",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v25.0",
+        "node": "623198347552297",
+        "edge": "feed",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "message",
+                "value": "={{ $(\"Hashtag generator /SEO\").item.json.output }}"
+              },
+              {
+                "name": "attached_media",
+                "value": "={{ JSON.stringify($json.photoIds.map(id => ({ media_fbid: id }))) }}"
+              },
+              {
+                "name": "access_token",
+                "value": "EAAKVC60coSMBR1vB0UGYvmqJksFOFwNnjqyeyZCc9Uonm76GzGZBCv4JIjbIAyJiHW82hiqzDxt34gJylxxY1McE0WYLHXWhsValQncHybvEdCAwjU3Li51i6zbTzhgkiRl0E9Hwi3TaKrWlNO98u7xhShZBBdaFuxCRoqfV10fWKiU1SqSGD4Q36QeZB5R8zrpNPsVeM693XYyVkGzzSc79PypaijLU4JLKcERheVL8MGRMb49uoU0ZD"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ec241f15-41d3-4a08-b829-7d09bffd4104",
+      "name": "Publish FB Album",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -400
+      ],
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "oy79hAEoXkFLkQQj",
+          "name": "Facebook Graph account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hashtag generator /SEO": {
+      "main": [
+        [
+          {
+            "node": "Split FB Image URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Hashtag generator /SEO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Hashtag generator /SEO",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split FB Image URLs": {
+      "main": [
+        [
+          {
+            "node": "Check FB Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check FB Image": {
+      "main": [
+        [
+          {
+            "node": "Upload FB Photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Upload FB Photo": {
+      "main": [
+        [
+          {
+            "node": "Aggregate FB Photo IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate FB Photo IDs": {
+      "main": [
+        [
+          {
+            "node": "Publish FB Album",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "edd3492b-eb29-4905-80c8-c74b1f6970bb",
+  "meta": {
+    "instanceId": "1919c9b8b4501805a1de12042e032777a97d0fbb21e67eb053688cc96bdede4a"
+  },
+  "nodeGroups": [],
+  "id": "L6r2MCScNtVNda1s",
+  "tags": []
+}
